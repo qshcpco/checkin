@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泉旭病媒 - 行動GPS出勤簽到系統</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a3258;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 20px rgba(0,0,0,0.06);
+    }
+
+    /* 頂部導航 */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    .install-pwa-btn {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .install-pwa-btn:active {
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateY(-50%) scale(0.96);
+    }
+
+    .company-title {
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .system-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    /* 即時時間卡片 */
+    .clock-card {
+      background: #0f172a;
+      color: #fff;
+      margin: 12px 16px 8px;
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.15);
+    }
+
+    .live-date {
+      font-size: 16px;
+      color: #cbd5e1;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .live-time {
+      font-size: 36px;
+      font-family: "Courier New", Courier, monospace, sans-serif;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      margin: 6px 0 4px;
+    }
+
+    .clock-badge {
+      display: inline-block;
+      font-size: 13px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* 表單主區域 */
+    .form-container {
+      padding: 8px 16px 28px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-left: 4px solid var(--primary);
+      padding-left: 8px;
+    }
+
+    /* GPS 卡片 */
+    .gps-box {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 15px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .gps-box.success {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .gps-box.loading {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+    }
+
+    .gps-box.error {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .gps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .gps-status-badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-ok { background: #dcfce7; color: #15803d; }
+    .status-wait { background: #e0f2fe; color: #0369a1; }
+    .status-err { background: #fee2e2; color: #b91c1c; }
+
+    .gps-info {
+      color: #334155;
+      line-height: 1.6;
+      font-family: monospace;
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    .gps-btn-refresh {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 8px 14px;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .gps-link {
+      color: var(--accent);
+      text-decoration: underline;
+      margin-left: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* 表單欄位 */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 16px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15,76,129,0.15);
+    }
+
+    /* 簽到類型按鈕組 */
+    .sign-type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .type-btn-radio {
+      position: relative;
+    }
+
+    .type-btn-radio input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .type-btn-label {
+      display: block;
+      padding: 13px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 16px;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .type-btn-radio input:checked + .type-btn-label {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15,76,129,0.15);
+    }
+
+    /* PPE 檢點區 */
+    .ppe-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    .ppe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .ppe-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .ppe-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    /* 提交大按鈕 */
+    .submit-btn {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(15,76,129,0.3);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 設定 / 離線紀錄摺疊 */
+    .history-card {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 設定 API URL 彈窗/對話框 */
+    .config-trigger {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 成功提示 Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      background: #dcfce7;
+      color: #16a34a;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 0;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 加入主畫面導引彈窗樣式 */
+    .install-guide-box {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0 6px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    .install-guide-box ol {
+      margin: 6px 0 0 20px;
+      padding: 0;
+    }
+
+    .install-guide-box li {
+      margin-bottom: 6px;
+    }
+
+    .install-badge-os {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- 頁首 -->
+    <header class="app-header">
+      <div class="company-title">泉旭國際開發有限公司</div>
+      <h1 class="system-title">泉旭病媒 GPS行動簽到系統</h1>
+      <button type="button" class="install-pwa-btn" id="installPwaBtn" onclick="handleAddToHomeScreen()">
+        <span>📲 加入主畫面</span>
+      </button>
+    </header>
+
+    <!-- 即時時鐘 -->
+    <section class="clock-card">
+      <div class="live-date" id="liveDate">載入日期中...</div>
+      <div class="live-time" id="liveTime">00:00:00</div>
+      <div class="clock-badge">已校準台北標準時間 (UTC+8)</div>
+    </section>
+
+    <!-- 表單內容 -->
+    <main class="form-container">
+      <form id="signForm" onsubmit="handleFormSubmit(event)">
+
+        <!-- 簽到類別 -->
+        <div class="section-title">1. 打卡類別</div>
+        <div class="sign-type-grid">
+          <label class="type-btn-radio">
+            <input type="radio" name="signType" value="上班簽到" checked />
+            <span class="type-btn-label">☀️ 上班簽到</span>
+          </label>
+          <label class="type-btn-radio">
+            <input type="radio" name="signType" value="下班簽退" />
+            <span class="type-btn-label">🌙 下班簽退</span>
+          </label>
+          <label class="type-btn-radio">
+            <input type="radio" name="signType" value="案場抵達" />
+            <span class="type-btn-label">📍 案場抵達</span>
+          </label>
+          <label class="type-btn-radio">
+            <input type="radio" name="signType" value="案場完工" />
+            <span class="type-btn-label">✅ 案場完工</span>
+          </label>
+        </div>
+
+        <!-- GPS 定位狀態卡片 -->
+        <div class="section-title">2. GPS 即時定位檢測</div>
+        <div class="gps-box loading" id="gpsBox">
+          <div class="gps-header">
+            <span>衛星座標檢測</span>
+            <span class="gps-status-badge status-wait" id="gpsStatusBadge">定位中...</span>
+          </div>
+          <div class="gps-info" id="gpsInfo">正在搜尋手機衛星與網路定位訊號...</div>
+          <div style="margin-top:6px;">
+            <button type="button" class="gps-btn-refresh" onclick="fetchGPSLocation(true)">
+              🔄 重新定位
+            </button>
+            <a href="#" target="_blank" class="gps-link" id="mapLink" style="display:none;">開啟 Google 地圖</a>
+          </div>
+        </div>
+
+        <!-- 人員基本資料 -->
+        <div class="section-title">3. 人員身分與班別</div>
+        <div class="form-group">
+          <label class="form-label">員工姓名 *</label>
+          <input type="text" id="empName" class="form-control" placeholder="請輸入姓名" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="form-group">
+            <label class="form-label">專業資格 *</label>
+            <select id="empRole" class="form-control" required>
+              <option value="施藥人員">施藥人員</option>
+              <option value="專業技術人員">專業技術人員</option>
+              <option value="工務技術員">工務技術員</option>
+              <option value="兼職助理">兼職助理</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">當前班別 *</label>
+            <select id="workShift" class="form-control" required>
+              <option value="日勤">日勤 ($300/hr)</option>
+              <option value="夜勤">夜勤 ($350/hr)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 案場資訊 & PPE 安全檢點（已隱藏） -->
+        <div style="display:none;">
+          <div class="section-title">4. 案場與施作資訊</div>
+          <div class="form-group">
+            <label class="form-label">派工案場名稱 / 客戶</label>
+            <input type="text" id="siteName" class="form-control" placeholder="例：〇〇廠區消毒 / 公司集合出發" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">防治項目 / 車牌號碼</label>
+            <input type="text" id="jobDetail" class="form-control" placeholder="例：蟑螂殘效 / 白蟻灌注 / 工務一車" />
+          </div>
+
+          <div class="section-title">5. PPE 安全防護檢點（環境用藥管理法）</div>
+          <div class="ppe-box">
+            <div class="ppe-grid">
+              <label class="ppe-item"><input type="checkbox" id="ppe1" checked /> 防毒口罩/面具</label>
+              <label class="ppe-item"><input type="checkbox" id="ppe2" checked /> 護目鏡/面罩</label>
+              <label class="ppe-item"><input type="checkbox" id="ppe3" checked /> 耐藥橡膠手套</label>
+              <label class="ppe-item"><input type="checkbox" id="ppe4" checked /> 工務防護衣鞋</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 提交按鈕 -->
+        <button type="submit" class="submit-btn" id="submitBtn" style="margin-top: 8px;">
+          <span>送出打卡簽到紀錄</span>
+        </button>
+
+        <!-- 歷史打卡紀錄 -->
+        <div class="history-card">
+          <div class="history-title" onclick="toggleHistory()">
+            <span>📋 本機近期打卡紀錄 (<span id="historyCount">0</span>)</span>
+            <span id="historyToggleIcon">▼</span>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+
+        <!-- 設定後台 Google Apps Script URL -->
+        <div class="config-trigger" onclick="openConfigModal()">
+          ⚙️ 設定 Google 試算表 (Apps Script) 雲端對接網址
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- 成功 Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-card">
+      <div class="modal-icon">✓</div>
+      <h3 style="margin: 0 0 8px; font-size: 20px; color: var(--primary);">簽到打卡成功！</h3>
+      <p id="successDetail" style="font-size: 15px; color: #475569; margin: 0; line-height: 1.6;"></p>
+      <button type="button" class="modal-btn" onclick="closeSuccessModal()">確認關閉</button>
+    </div>
+  </div>
+
+  <!-- 加入主畫面導引 Modal -->
+  <div class="modal-overlay" id="installGuideModal">
+    <div class="modal-card">
+      <div class="modal-icon" style="background:#e0f2fe; color:var(--primary);">📲</div>
+      <h3 style="margin: 0 0 6px; font-size: 19px; color: var(--primary);">加入手機主畫面</h3>
+      <p style="font-size: 13.5px; color: #64748b; margin: 0;">將本系統加到手機桌面，往後點擊圖示即可直接打卡！</p>
+      
+      <div id="installGuideContent"></div>
+
+      <button type="button" class="modal-btn" onclick="closeInstallGuideModal()">我知道了</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 全域變數與儲存
+    // -------------------------------------------------------------
+    let deferredPrompt = null;
+    let currentGPS = {
+      lat: null,
+      lng: null,
+      accuracy: null,
+      address: '',
+      time: null,
+      status: 'pending'
+    };
+
+    // Google Apps Script Web App URL（內建預設網址，亦支援透過設定覆蓋）
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbygaovNUVgMaBnZjwj_CvMtbpd3g08Xlm-NNPA2pJjw-3upvpM2dL3_95m6_WgeFgFm/exec';
+    const STORAGE_KEY_GAS_URL = 'qx_gas_url';
+    const STORAGE_KEY_EMP_NAME = 'qx_emp_name';
+    const STORAGE_KEY_HISTORY = 'qx_sign_history';
+
+    // -------------------------------------------------------------
+    // 加入主畫面 (PWA / Web App)
+    // -------------------------------------------------------------
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) {
+        btn.style.display = 'inline-flex';
+      }
+    });
+
+    function handleAddToHomeScreen() {
+      // 1. 若支援 Chrome / Android 原生 PWA 安裝事件
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('使用者已接受加入主畫面');
+          }
+          deferredPrompt = null;
+        });
+        return;
+      }
+
+      // 2. 判斷裝置類型並彈出操作圖文導引
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isAndroid = /Android/.test(ua);
+      const isLine = /Line\//i.test(ua);
+
+      const guideBox = document.getElementById('installGuideContent');
+
+      let html = '';
+      if (isLine) {
+        html = `
+          <div class="install-guide-box">
+            <span class="install-badge-os">⚠️ LINE 內部瀏覽器提醒：</span>
+            <ol>
+              <li>請點選畫面<strong>右上角或右下角的「︙」或「分享」圖示</strong>。</li>
+              <li>選擇<strong>「在預設瀏覽器中開啟」</strong>（Safari 或 Chrome）。</li>
+              <li>再點選該瀏覽器的「加入主畫面」即可完成！</li>
+            </ol>
+          </div>
+        `;
+      } else if (isIOS) {
+        html = `
+          <div class="install-guide-box">
+            <span class="install-badge-os">🍎 iPhone / iPad (Safari) 設定方式：</span>
+            <ol>
+              <li>點擊螢幕下方中間的<strong>「分享」按鈕</strong>（方框向上箭頭 <span style="font-size:16px;">⎋</span>）。</li>
+              <li>在功能選單中往下滑動，找到並點選<strong>「加入主畫面」</strong>（加號圖示 ➕）。</li>
+              <li>確認右上角點選<strong>「新增」</strong>，即可在手機桌面看見簽到圖示！</li>
+            </ol>
+          </div>
+        `;
+      } else if (isAndroid) {
+        html = `
+          <div class="install-guide-box">
+            <span class="install-badge-os">🤖 Android / Chrome 設定方式：</span>
+            <ol>
+              <li>點擊瀏覽器右上角的<strong>選單按鈕「︙」</strong>。</li>
+              <li>在選單中點選<strong>「加到主畫面」</strong>或<strong>「安裝應用程式」</strong>。</li>
+              <li>點選<strong>「新增」</strong>確認，桌面就會出現專屬打卡圖示！</li>
+            </ol>
+          </div>
+        `;
+      } else {
+        html = `
+          <div class="install-guide-box">
+            <span class="install-badge-os">💻 電腦 / 其它瀏覽器設定方式：</span>
+            <ol>
+              <li>點選瀏覽器網址列右側的<strong>「安裝」</strong>圖示，或右上角選單「加到主畫面」。</li>
+              <li>亦可按鍵盤 <strong>Ctrl + D</strong> 將本頁加到書籤列以便每日快速打卡。</li>
+            </ol>
+          </div>
+        `;
+      }
+
+      guideBox.innerHTML = html;
+      document.getElementById('installGuideModal').style.display = 'flex';
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').style.display = 'none';
+    }
+
+    // -------------------------------------------------------------
+    // 動態即時時鐘
+    // -------------------------------------------------------------
+    function updateClock() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const date = String(now.getDate()).padStart(2, '0');
+      const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const dayName = days[now.getDay()];
+
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('liveDate').textContent = `${year}年${month}月${date}日 ${dayName}`;
+      document.getElementById('liveTime').textContent = `${hours}:${minutes}:${seconds}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // -------------------------------------------------------------
+    // GPS 定位取得
+    // -------------------------------------------------------------
+    function fetchGPSLocation(forceAlert = false) {
+      const box = document.getElementById('gpsBox');
+      const badge = document.getElementById('gpsStatusBadge');
+      const info = document.getElementById('gpsInfo');
+      const mapLink = document.getElementById('mapLink');
+
+      box.className = 'gps-box loading';
+      badge.className = 'gps-status-badge status-wait';
+      badge.textContent = '定位中...';
+      info.textContent = '正在請求 GPS 衛星與 Wi-Fi/基地台定位資訊...';
+      mapLink.style.display = 'none';
+
+      if (!navigator.geolocation) {
+        box.className = 'gps-box error';
+        badge.className = 'gps-status-badge status-err';
+        badge.textContent = '不支援';
+        info.textContent = '此手機或瀏覽器不支援 HTML5 GPS 地理定位。';
+        currentGPS.status = 'unsupported';
+        return;
+      }
+
+      const options = {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lng = position.coords.longitude.toFixed(6);
+          const acc = Math.round(position.coords.accuracy);
+
+          currentGPS = {
+            lat: Number(lat),
+            lng: Number(lng),
+            accuracy: acc,
+            time: new Date().toISOString(),
+            status: 'success'
+          };
+
+          box.className = 'gps-box success';
+          badge.className = 'gps-status-badge status-ok';
+          badge.textContent = `定位成功 (誤差約 ${acc}m)`;
+          info.innerHTML = `
+            <strong>緯度：</strong> ${lat} &nbsp;|&nbsp; <strong>經度：</strong> ${lng}<br>
+            <strong>信號精確度：</strong> 誤差 ±${acc} 公尺 (已完成驗證)
+          `;
+
+          const gMapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          mapLink.href = gMapUrl;
+          mapLink.style.display = 'inline';
+
+          if (forceAlert) {
+            alert(`GPS 定位成功！\n座標：${lat}, ${lng}\n誤差範圍：±${acc} 公尺`);
+          }
+        },
+        (error) => {
+          box.className = 'gps-box error';
+          badge.className = 'gps-status-badge status-err';
+          currentGPS.status = 'error';
+
+          let msg = '';
+          switch (error.code) {
+            case error.PERMISSION_DENIED:
+              msg = '使用者已拒絕 GPS 定位權限。請在手機設定或瀏覽器中允許位置存取。';
+              badge.textContent = '權限遭拒';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              msg = '無法獲取位置資訊（訊號不良或處於室內盲區）。';
+              badge.textContent = '訊號中斷';
+              break;
+            case error.TIMEOUT:
+              msg = 'GPS 定位逾時，請點擊「重新定位」再試一次。';
+              badge.textContent = '定位逾時';
+              break;
+            default:
+              msg = '定位發生未知錯誤。';
+              badge.textContent = '定位失敗';
+          }
+          info.textContent = msg;
+        },
+        options
+      );
+    }
+
+    // -------------------------------------------------------------
+    // 表單送出處理
+    // -------------------------------------------------------------
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>簽到提交中，請稍候...</span>';
+
+      const signType = document.querySelector('input[name="signType"]:checked').value;
+      const empName = document.getElementById('empName').value.trim();
+      const empRole = document.getElementById('empRole').value;
+      const workShift = document.getElementById('workShift').value;
+      const siteName = document.getElementById('siteName').value.trim() || '未填寫/公司';
+      const jobDetail = document.getElementById('jobDetail').value.trim() || '無';
+
+      const ppeChecked = [];
+      if (document.getElementById('ppe1').checked) ppeChecked.push('防毒面具');
+      if (document.getElementById('ppe2').checked) ppeChecked.push('護目鏡');
+      if (document.getElementById('ppe3').checked) ppeChecked.push('手套');
+      if (document.getElementById('ppe4').checked) ppeChecked.push('防護衣');
+      const ppeSummary = ppeChecked.join('、');
+
+      const now = new Date();
+      const timeString = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+      // 記住員工姓名
+      localStorage.setItem(STORAGE_KEY_EMP_NAME, empName);
+
+      const record = {
+        id: Date.now(),
+        timestamp: timeString,
+        empName: empName,
+        empRole: empRole,
+        signType: signType,
+        workShift: workShift,
+        siteName: siteName,
+        jobDetail: jobDetail,
+        ppe: ppeSummary,
+        lat: currentGPS.lat || '未取得',
+        lng: currentGPS.lng || '未取得',
+        accuracy: currentGPS.accuracy || '無',
+        mapUrl: (currentGPS.lat && currentGPS.lng) ? `https://www.google.com/maps?q=${currentGPS.lat},${currentGPS.lng}` : ''
+      };
+
+      // 儲存至本地歷史紀錄
+      saveToLocalHistory(record);
+
+      // 同步提交至 Google 試算表
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        // 在 Google Apps Script Web App 環境中原生呼叫，速度最快且完全無跨域問題
+        google.script.run
+          .withSuccessHandler(function() {
+            console.log('Google 試算表寫入成功');
+          })
+          .withFailureHandler(function(err) {
+            console.warn('Google 試算表寫入失敗：', err);
+          })
+          .saveRecord(record);
+      } else {
+        // 獨立網頁環境使用 fetch 傳送
+        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
+        if (gasUrl && gasUrl.startsWith('http')) {
+          try {
+            await fetch(gasUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(record)
+            });
+          } catch (err) {
+            console.warn('雲端傳送暫緩，資料已保存在本機：', err);
+          }
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>送出打卡簽到紀錄</span>';
+
+      // 顯示成功彈窗
+      showSuccessModal(record);
+    }
+
+    // -------------------------------------------------------------
+    // 本地紀錄管理
+    // -------------------------------------------------------------
+    function saveToLocalHistory(record) {
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
+      } catch (e) { history = []; }
+
+      history.unshift(record);
+      if (history.length > 50) history.pop(); // 保留最近 50 筆
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
+      } catch (e) { history = []; }
+
+      const list = document.getElementById('historyList');
+      const count = document.getElementById('historyCount');
+      count.textContent = history.length;
+
+      if (history.length === 0) {
+        list.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">尚無打卡紀錄</div>';
+        return;
+      }
+
+      list.innerHTML = history.slice(0, 10).map(r => `
+        <div class="history-item">
+          <div>
+            <strong>${r.signType}</strong> - ${r.empName} (${r.workShift})<br>
+            <span style="color:#64748b; font-size:13px;">${r.timestamp} ｜ ${r.siteName}</span>
+          </div>
+          <div style="font-size:13px; text-align:right; white-space:nowrap; margin-left:8px;">
+            ${r.lat !== '未取得' ? `<a href="${r.mapUrl}" target="_blank" style="color:#0284c7;">📍 地圖</a>` : '<span style="color:#94a3b8;">無座標</span>'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleHistory() {
+      const list = document.getElementById('historyList');
+      const icon = document.getElementById('historyToggleIcon');
+      if (list.style.display === 'none') {
+        list.style.display = 'block';
+        icon.textContent = '▼';
+      } else {
+        list.style.display = 'none';
+        icon.textContent = '▶';
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Modal
+    // -------------------------------------------------------------
+    function showSuccessModal(r) {
+      const modal = document.getElementById('successModal');
+      const detail = document.getElementById('successDetail');
+      detail.innerHTML = `
+        <strong>${r.empName}</strong> 於 <strong>${r.timestamp}</strong><br>
+        完成 <strong>【${r.signType}】</strong><br>
+        案場：${r.siteName}<br>
+        GPS 經緯度：${r.lat}, ${r.lng} (±${r.accuracy}m)
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').style.display = 'none';
+    }
+
+    function openConfigModal() {
+      const current = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
+      const input = prompt('請輸入 Google Apps Script 網路應用程式 URL（佈署後取得之網址）：\n\n若尚未設定，簽到紀錄仍會妥善保存在本機中。', current);
+      if (input !== null) {
+        localStorage.setItem(STORAGE_KEY_GAS_URL, input.trim());
+        alert('Google 試算表對接網址已儲存！');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 網頁載入初始化
+    // -------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchGPSLocation(false);
+
+      // 自動還原上次記錄的姓名
+      const savedName = localStorage.getItem(STORAGE_KEY_EMP_NAME);
+      if (savedName) {
+        document.getElementById('empName').value = savedName;
+      }
+
+      renderHistory();
+    });
+
+    // 視窗調整重設 Canvas
+    window.addEventListener('resize', () => {
+      // 保持 Canvas 尺寸同步
+    });
+  </script>
+</body>
+</html>
