@@ -551,28 +551,18 @@
         </div>
 
         <!-- 人員基本資料 -->
-        <div class="section-title">3. 人員身分與班別</div>
+        <div class="section-title">3. 人員身分與上班時段</div>
         <div class="form-group">
           <label class="form-label">員工姓名 *</label>
           <input type="text" id="empName" class="form-control" placeholder="請輸入姓名" required />
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-          <div class="form-group">
-            <label class="form-label">專業資格 *</label>
-            <select id="empRole" class="form-control" required>
-              <option value="施藥人員">施藥人員</option>
-              <option value="專業技術人員">專業技術人員</option>
-              <option value="工務技術員">工務技術員</option>
-              <option value="兼職助理">兼職助理</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">當前班別 *</label>
-            <select id="workShift" class="form-control" required>
-              <option value="日勤">日勤 ($300/hr)</option>
-              <option value="夜勤">夜勤 ($350/hr)</option>
-            </select>
+        <div class="form-group">
+          <label class="form-label">上班時段 *</label>
+          <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items:center;">
+            <input type="time" id="workStartTime" class="form-control" value="08:00" required />
+            <span style="color:#64748b;">～</span>
+            <input type="time" id="workEndTime" class="form-control" value="17:00" />
           </div>
         </div>
 
@@ -873,8 +863,9 @@
 
       const signType = document.querySelector('input[name="signType"]:checked').value;
       const empName = document.getElementById('empName').value.trim();
-      const empRole = document.getElementById('empRole').value;
-      const workShift = document.getElementById('workShift').value;
+      const workStartTime = document.getElementById('workStartTime').value || '08:00';
+      const workEndTime = document.getElementById('workEndTime').value;
+      const workShift = workEndTime ? `${workStartTime}–${workEndTime}` : `${workStartTime} 起`;
       const siteName = document.getElementById('siteName').value.trim() || '未填寫/公司';
       const jobDetail = document.getElementById('jobDetail').value.trim() || '無';
 
@@ -895,9 +886,11 @@
         id: Date.now(),
         timestamp: timeString,
         empName: empName,
-        empRole: empRole,
+        empRole: '',
         signType: signType,
         workShift: workShift,
+        workStartTime: workStartTime,
+        workEndTime: workEndTime,
         siteName: siteName,
         jobDetail: jobDetail,
         ppe: ppeSummary,
@@ -1030,11 +1023,25 @@
       }
     }
 
+    // 下班時間自動 = 上班時間 + 9 小時（仍可手動調整）
+    function syncWorkEndTime() {
+      const start = document.getElementById('workStartTime').value;
+      if (!start) return;
+      const [h, m] = start.split(':').map(Number);
+      const endH = (h + 9) % 24;
+      document.getElementById('workEndTime').value =
+        `${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
     // -------------------------------------------------------------
     // 網頁載入初始化
     // -------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       fetchGPSLocation(false);
+
+      // 上班時段：下班時間自動帶入上班 +9 小時
+      syncWorkEndTime();
+      document.getElementById('workStartTime').addEventListener('change', syncWorkEndTime);
 
       // 自動還原上次記錄的姓名
       const savedName = localStorage.getItem(STORAGE_KEY_EMP_NAME);
