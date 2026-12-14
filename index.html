@@ -1036,10 +1036,15 @@
     // -------------------------------------------------------------
     // 網頁載入初始化
     // -------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', () => {
       fetchGPSLocation(false);
 
-      // 上班時段：下班時間自動帶入上班 +9 小時
+      // 上班時段：起始時間預設為即時時間，下班時間自動帶入 +9 小時
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('workStartTime').value = `${hh}:${mm}`;
+
       syncWorkEndTime();
       document.getElementById('workStartTime').addEventListener('change', syncWorkEndTime);
 
