@@ -544,9 +544,9 @@
           <div class="form-group">
           <label class="form-label">上班時段 *</label>
           <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items:center;">
-            <input type="time" id="workStartTime" class="form-control" value="08:00" required />
+            <select id="workStartTime" class="form-control" required></select>
             <span style="color:#64748b;">～</span>
-            <input type="time" id="workEndTime" class="form-control" value="17:00" />
+            <select id="workEndTime" class="form-control"></select>
           </div>
         </div>
         
@@ -1039,13 +1039,25 @@
         window.addEventListener('DOMContentLoaded', () => {
       fetchGPSLocation(false);
 
+      // 產生每半小時 (00 / 30 分) 的時間選項
+      const startSelect = document.getElementById('workStartTime');
+      const endSelect = document.getElementById('workEndTime');
+      for (let h = 0; h < 24; h++) {
+        const hhOpt = String(h).padStart(2, '0');
+        for (const mmOpt of ['00', '30']) {
+          const val = `${hhOpt}:${mmOpt}`;
+          startSelect.add(new Option(val, val));
+          endSelect.add(new Option(val, val));
+        }
+      }
+
       // 上班時段：起始時間預設為即時小時（分鐘數為 00），下班時間自動帶入 +9 小時
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
-      document.getElementById('workStartTime').value = `${hh}:00`;
+      startSelect.value = `${hh}:00`;
 
       syncWorkEndTime();
-      document.getElementById('workStartTime').addEventListener('change', syncWorkEndTime);
+      startSelect.addEventListener('change', syncWorkEndTime);
 
       // 自動還原上次記錄的姓名
       const savedName = localStorage.getItem(STORAGE_KEY_EMP_NAME);
