@@ -534,22 +534,7 @@
           </label>
         </div>
 
-        <!-- GPS 定位狀態卡片 -->
-        <div class="section-title">2. GPS 即時定位檢測</div>
-        <div class="gps-box loading" id="gpsBox">
-          <div class="gps-header">
-            <span>衛星座標檢測</span>
-            <span class="gps-status-badge status-wait" id="gpsStatusBadge">定位中...</span>
-          </div>
-          <div class="gps-info" id="gpsInfo">正在搜尋手機衛星與網路定位訊號...</div>
-          <div style="margin-top:6px;">
-            <button type="button" class="gps-btn-refresh" onclick="fetchGPSLocation(true)">
-              🔄 重新定位
-            </button>
-            <a href="#" target="_blank" class="gps-link" id="mapLink" style="display:none;">開啟 Google 地圖</a>
-          </div>
-        </div>
-
+        
         <!-- 人員基本資料 -->
         <div class="section-title">3. 人員身分與上班時段</div>
         <div class="form-group">
@@ -563,6 +548,22 @@
             <input type="time" id="workStartTime" class="form-control" value="08:00" required />
             <span style="color:#64748b;">～</span>
             <input type="time" id="workEndTime" class="form-control" value="17:00" />
+          </div>
+        </div>
+        
+        <!-- GPS 定位狀態卡片 -->
+        <div class="section-title">2. GPS 即時定位檢測</div>
+        <div class="gps-box loading" id="gpsBox">
+          <div class="gps-header">
+            <span>衛星座標檢測</span>
+            <span class="gps-status-badge status-wait" id="gpsStatusBadge">定位中...</span>
+          </div>
+          <div class="gps-info" id="gpsInfo">正在搜尋手機衛星與網路定位訊號...</div>
+          <div style="margin-top:6px;">
+            <button type="button" class="gps-btn-refresh" onclick="fetchGPSLocation(true)">
+              🔄 重新定位
+            </button>
+            <a href="#" target="_blank" class="gps-link" id="mapLink" style="display:none;">開啟 Google 地圖</a>
           </div>
         </div>
 
